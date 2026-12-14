@@ -1,0 +1,24 @@
+{
+  "scope": "flow",
+  "today": {
+    "text": "every install picks a language under “I want to learn”, then meets “Activate our 7-day FREE trial” and “Choose Your Plan”, and neither screen names the language",
+    "source": "audit_frames"
+  },
+  "prices": {
+    "yearly": "EUR 79.99",
+    "monthly": "EUR 14.99",
+    "lifetime": "EUR 249.99",
+    "trial": "7 days",
+    "source": "Ling iOS app, EU storefront, recorded 14 December 2026; trial also in the App Store listing"
+  },
+  "asks": ["I speak", "I want to learn"],
+  "paywall": { "headline": "Activate our 7-day FREE trial", "uses_answers": false },
+  "rebuild": "the language they pick names the paywall headline, “Speak Thai after 3 months”, after a first word, their path and a loader that reads their answers back",
+  "ideas": [
+    { "n": 1, "title": "Name their language in the paywall headline", "screen": "Paywall", "outcome": "CR +15–20%" },
+    { "n": 2, "title": "Let them hear a first word before you ask", "screen": "First word", "outcome": "CR +10–20%" },
+    { "n": 3, "title": "Show their path before the price", "screen": "Path", "outcome": "CR +10–20%" },
+    { "n": 4, "title": "Make “Preparing Lessons” read their answers back", "screen": "Loader", "outcome": "CR +10–15%" },
+    { "n": 5, "title": "Put 4.7 stars from 18K ratings next to the plans", "screen": "Paywall", "outcome": "CR +5–10%" }
+  ]
+}

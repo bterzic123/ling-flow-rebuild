@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="color-scheme" content="light">
+<title>Growth Audit — Ling</title>
+<meta name="description" content="Every Ling install picks a language, then meets a paywall that never names it. Here is a first launch that leads with the language they picked, built in Ling's own design.">
+<link rel="icon" href="img/ling-mark-a.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Shell: white page, Ling's ink and the orange of Ling's buttons. Phone: Ling's white, sky blue, blue and orange, sampled from the recording. */
+:root{
+  color-scheme:only light;
+  --ink:#1F2A33; --ink-soft:#2E3A44; --muted:rgba(31,42,51,.62); --faint:rgba(31,42,51,.22); --line:rgba(31,42,51,.09);
+  --soft:#F9F9FB; --cream:#F1F5F8; --cream2:#E4ECF2; --white:#FFFFFF;
+  --gold:#FF8E00; --gold-lift:#C66A00; --gold-soft:#FFEBD1; --blue:#19A0FF;
+  --mark:linear-gradient(transparent 60%,rgba(255,142,0,.36) 60%);
+  --f:'Inter',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --fp:-apple-system,'SF Pro Text','Helvetica Neue',Roboto,Arial,sans-serif;
+  --fr:'Poppins',-apple-system,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{font-family:var(--f);color:var(--ink-soft);background:var(--white);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+img,video{display:block}
+em.g{font-style:normal;background:var(--mark);padding:0 2px}
+.hero em.g{background:none;color:#FFB24D}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+@media(max-width:700px){.wrap{padding:0 16px}}
+
+/* ---- top bar: a floating frosted pill ---- */
+.nav{position:sticky;top:0;z-index:50;padding:12px 12px 0}
+.nav-in{max-width:1200px;margin:0 auto;padding:0 10px 0 22px;height:60px;display:flex;align-items:center;gap:14px;background:rgba(241,245,248,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;box-shadow:0 1px 0 var(--line)}
+@media(max-width:700px){.nav-in{padding:0 8px 0 16px;gap:8px}}
+.logo{width:80px;height:34px;background:url(img/ling-logo-a.png) left center/contain no-repeat;flex:none}
+.nav-in .sep{width:1px;height:20px;background:var(--faint)}
+.nav-in .lbl{font-size:14px;color:var(--muted);white-space:nowrap}
+@media(max-width:700px){.nav-in .sep,.nav-in .lbl{display:none}}
+.tabs{margin-left:auto;display:flex;gap:2px}
+.tabs button{height:40px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:500;color:var(--muted)}
+@media(max-width:400px){.tabs button{padding:0 11px;font-size:14px}}
+.tabs button.on{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(31,42,51,.1)}
+.demo{height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;text-decoration:none;white-space:nowrap}
+.demo:hover{background:#000}
+@media(max-width:560px){.nav .demo{display:none}}
+
+.view{display:none}.view.on{display:block}
+
+/* ======================= OVERVIEW: Ling's blue as the hero frame ======================= */
+.sky-bg{background:radial-gradient(120% 90% at 85% 10%,#3FB2FF 0%,#1592F0 38%,#0B64C2 100%)}
+.hero-frame{margin:-72px 12px 0;border-radius:20px;overflow:hidden;position:relative;color:#fff;min-height:720px;display:flex;align-items:flex-end}
+.hero-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,38,78,.88) 0%,rgba(6,38,78,.5) 55%,rgba(6,38,78,.06) 100%);pointer-events:none}
+.hellos{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hellos span{position:absolute;bottom:-60px;white-space:nowrap;font:700 26px/1 var(--fr);color:rgba(255,255,255,.14);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-860px)}}
+@media(prefers-reduced-motion:reduce){.hellos span{animation:none;bottom:auto}}
+.hero-in{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:1.25fr .75fr;gap:30px;align-items:end;padding-top:150px;padding-bottom:56px}
+@media(max-width:900px){.hero-frame{min-height:0}.hero-in{grid-template-columns:1fr;padding-top:120px;padding-bottom:36px}}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.78);font-weight:500}
+.hero h1{font-size:clamp(40px,5.4vw,70px);line-height:1.03;font-weight:600;letter-spacing:-.03em;margin-top:16px;max-width:820px}
+.hero .lead{font-size:clamp(17px,1.7vw,19px);line-height:1.55;margin-top:20px;max-width:660px;color:rgba(255,255,255,.88)}
+.cta-row{display:flex;gap:10px;align-items:center;margin-top:28px;flex-wrap:wrap}
+.btn-w{height:50px;padding:0 24px;border-radius:999px;background:#fff;color:var(--ink);font-size:17px;font-weight:500;display:inline-flex;align-items:center;gap:10px}
+.btn-w:hover{background:var(--cream)}
+.btn-o{height:50px;padding:0 22px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:17px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.btn-o:hover{background:rgba(255,255,255,.26)}
+.byline{margin-top:16px;font-size:14px;color:rgba(255,255,255,.7)}
+.fan{position:relative;height:400px}
+.fan img{position:absolute;width:176px;aspect-ratio:9/19;object-fit:cover;object-position:top;border-radius:18px;border:4px solid #0E2A45;box-shadow:0 24px 60px rgba(0,20,50,.5);background:#fff}
+.fan .j{width:84px;height:84px;border-radius:22px;border:0;aspect-ratio:auto;left:40%;bottom:0;z-index:4;padding:10px;object-fit:contain}
+@media(max-width:900px){.fan{height:280px}.fan img{width:122px;border-width:3px;border-radius:13px}.fan .j{width:62px;height:62px;border-radius:16px;padding:7px}}
+
+.stats{margin:12px 12px 0;border-radius:20px;background:var(--cream)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:30px 18px;text-align:center;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
+.stat b i{font-style:normal;color:var(--gold)}
+.stat span{display:block;font-size:14px;color:var(--muted);margin-top:6px;line-height:1.35}
+@media(max-width:800px){.stats .wrap{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0}.stat{border-top:1px solid var(--line)}.stat:nth-child(-n+2){border-top:0}}
+
+.sec{padding:96px 0}
+@media(max-width:700px){.sec{padding:64px 0}}
+.sec-h{font-size:clamp(30px,3.9vw,48px);line-height:1.08;font-weight:600;letter-spacing:-.03em;max-width:880px;color:var(--ink)}
+.sec-h b{font-weight:600;color:var(--muted)}
+.sec-p{font-size:18px;line-height:1.6;color:var(--muted);margin-top:18px;max-width:780px}
+.kick{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:14px}
+
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:start}
+@media(max-width:860px){.about{grid-template-columns:1fr}}
+.flowp{margin-top:26px;display:flex;flex-direction:column;gap:10px}
+.flowp div{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink-soft);line-height:1.45}
+.flowp i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:12px;margin-top:1px}
+.flowp b{font-weight:600;color:var(--ink)}
+.flowp .k2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-top:8px}
+.note{background:var(--cream);border-radius:16px;padding:22px 24px}
+.note h4{font-size:17px;font-weight:600;color:var(--ink);margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.note h4 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px}
+.note p{font-size:15px;color:var(--muted);line-height:1.55}
+.note+.note{margin-top:10px}
+
+/* your ads */
+.adtabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:36px}
+.adtabs button{height:40px;padding:0 16px;border-radius:999px;background:var(--cream);font-size:14.5px;font-weight:500;color:var(--ink-soft)}
+.adtabs button.on{background:var(--ink);color:#fff}
+.lib{background:var(--cream);border-radius:20px;padding:32px;margin-top:14px;display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:start}
+@media(max-width:900px){.lib{grid-template-columns:1fr;padding:16px}}
+.vid{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:9/16;max-width:300px}
+.vid video{width:100%;height:100%;object-fit:cover}
+.vid .tag{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.94);color:var(--ink);font-size:11px;font-weight:600;letter-spacing:.06em;padding:5px 10px;border-radius:999px;display:flex;gap:6px;align-items:center}
+.vid .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:#0866FF}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;max-width:300px}
+.strip img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px}
+.adb .hook{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.25;color:var(--ink)}
+.adb .meta{font-size:13.5px;color:var(--muted);margin-top:10px}
+.adb dl{margin-top:8px;font-size:15px;line-height:1.5}
+.adb dt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:14px;font-weight:600}
+.adb dd{color:var(--ink-soft)}
+.adb .go{margin-top:20px}
+.adb .go button{height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:500}
+.lib-foot{margin-top:16px;font-size:14px;color:var(--muted);line-height:1.55;max-width:880px}
+
+/* the five ideas */
+.list{margin-top:40px;display:flex;flex-direction:column;max-width:980px;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:26px 6px;cursor:pointer;border-bottom:1px solid var(--line);transition:background .2s}
+.it:hover{background:var(--soft)}
+@media(max-width:600px){.it{grid-template-columns:40px 1fr;gap:10px}}
+.it .em{font-size:22px;font-weight:600;color:var(--muted);letter-spacing:-.02em;padding-top:2px}
+.it h3{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.3;color:var(--ink)}
+.it p{font-size:15.5px;color:var(--muted);margin-top:6px;line-height:1.55;max-width:780px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;flex-wrap:wrap}
+.out{display:inline-flex;align-items:baseline;gap:8px;background:var(--gold-soft);color:#7A4300;padding:5px 12px;border-radius:999px;font-weight:600;font-size:14.5px}
+.out small{font-weight:400;font-size:12.5px}
+.see{font-size:14.5px;color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--faint)}
+
+/* the outcome */
+.outc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:40px}
+@media(max-width:860px){.outc{grid-template-columns:1fr}}
+.osh{position:relative;overflow:hidden;color:#fff;border-radius:20px;padding:36px 32px;display:flex;flex-direction:column;justify-content:flex-end;min-height:440px}
+.osh>img{position:absolute;left:50%;top:34px;width:58%;max-width:300px;transform:translateX(-50%);border-radius:24px;background:#fff;padding:12px}
+.osh::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,38,78,.97) 40%,rgba(6,38,78,.08) 82%)}
+.osh>*:not(img){position:relative;z-index:2}
+.osh .k{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.osh h3{font-size:30px;font-weight:600;letter-spacing:-.03em;margin-top:8px;line-height:1.15;max-width:460px}
+.osh .nums{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.osh .nums div{background:rgba(255,255,255,.12);border-radius:16px;padding:14px 20px;min-width:130px}
+.osh .nums b{display:block;font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1;color:#FFB24D}
+.osh .nums span{font-size:13.5px;color:rgba(255,255,255,.82)}
+.osh .cap{font-size:14.5px;color:rgba(255,255,255,.8);margin-top:18px;line-height:1.5;max-width:470px}
+.dos{display:flex;flex-direction:column;gap:12px}
+.do{background:var(--cream);border-radius:20px;padding:24px 26px;flex:1}
+.do .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:6px}
+.do h4{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.do p{font-size:15px;color:var(--muted);margin-top:6px;line-height:1.55}
+.endcta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:40px}
+.btn-k{height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:#fff;font-size:17px;font-weight:500;display:inline-flex;align-items:center}
+.btn-k:hover{background:#000}
+.btn-l{height:52px;padding:0 24px;border-radius:999px;background:var(--cream);color:var(--ink);font-size:17px;font-weight:500;display:inline-flex;align-items:center;text-decoration:none}
+.foot{font-size:13px;color:var(--muted);line-height:1.6;padding:30px 0 60px;border-top:1px solid var(--line);margin-top:36px}
+
+/* ======================= PROTOTYPE VIEW ======================= */
+.pwv{padding-top:48px;padding-bottom:70px}
+.pwv h1{font-size:clamp(34px,4.6vw,56px);font-weight:600;line-height:1.04;letter-spacing:-.03em;color:var(--ink)}
+.pwv h1 b{font-weight:600;color:var(--muted)}
+.pwv .sub{font-size:18px;color:var(--muted);margin-top:14px;max-width:820px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.seg{display:inline-flex;background:var(--cream);border-radius:999px;padding:3px}
+.seg button{height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--white);color:var(--ink);box-shadow:0 1px 3px rgba(31,42,51,.12)}
+.wt{height:42px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.wt.on{background:var(--gold);color:#fff}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.steps button{height:44px;padding:0 18px;border-radius:999px;background:var(--cream);font-size:15px;font-weight:500;color:var(--ink-soft);transition:all .15s}
+.steps button:hover{background:var(--cream2)}
+.steps button.on{background:var(--ink);color:#fff}
+.steps button.td{background:#fff;box-shadow:inset 0 0 0 1.5px var(--faint);color:var(--muted)}
+.steps button.td.on{background:var(--muted);color:#fff;box-shadow:none}
+.stcap{margin-top:14px;font-size:15.5px;color:var(--muted);min-height:24px;max-width:920px}
+.stcap b{font-weight:600;color:var(--ink)}
+.dcap{margin-top:14px;height:0;overflow:hidden;transition:height .25s}
+.dcap.on{height:58px}
+.dcap-in{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:16px;padding:0 18px;height:58px;font-size:15px}
+.dcap-in .pr{flex:none;width:120px;height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.dcap-in .pr i{display:block;height:100%;width:0;background:#FFB24D}
+.dcap-in span{flex:1}
+@media(max-width:600px){.dcap.on{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;margin:0}}
+.trio{display:flex;gap:28px;justify-content:center;margin-top:26px;--sc:.8}
+@media(max-width:899px){.trio{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 14px;margin-left:-16px;margin-right:-16px;gap:16px}}
+.tcol{flex:none;display:flex;flex-direction:column;align-items:center;scroll-snap-align:center}
+.apill{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 6px;border-radius:999px;background:var(--cream);font-size:13.5px;font-weight:500;color:var(--ink-soft);margin-bottom:14px;max-width:calc(390px * var(--sc) + 20px);white-space:nowrap;overflow:hidden}
+.apill .mt{height:24px;padding:0 9px;border-radius:99px;background:var(--ink);color:#fff;font-size:11.5px;display:inline-flex;align-items:center;flex:none}
+.apill .mt.ad{background:#0866FF}
+.apill .tx{overflow:hidden;text-overflow:ellipsis}
+.pbox{width:calc(390px * var(--sc));height:calc(844px * var(--sc));position:relative}
+.phone{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(var(--sc));transform-origin:0 0;border-radius:58px;background:#0c0c0c;padding:12px;box-shadow:0 30px 60px rgba(31,42,51,.22),0 0 0 2px #2c2c2c inset}
+.tcol.ring .phone{box-shadow:0 30px 60px rgba(31,42,51,.22),0 0 0 6px var(--ring)}
+.tlab{margin-top:16px;text-align:center;max-width:calc(390px * var(--sc) + 10px)}
+.tlab b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600}
+.tlab span{display:block;font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+.finger{position:absolute;z-index:30;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(31,42,51,.35),0 6px 18px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:left .38s var(--ease),top .38s var(--ease),transform .12s,opacity .2s}
+.finger.on{opacity:1}.finger.press{transform:scale(.72)}
+
+/* ---- inside the phone: Ling, as the app ships ---- */
+.scr{position:absolute;inset:12px;border-radius:46px;overflow:hidden;color-scheme:only light;
+  --l-bg:#FFFFFF; --l-soft:#F9F9FB; --l-sky:#E3F4FF; --l-sky2:#BCD9F8; --l-ink:#2E3A44; --l-ink2:#4C5D69; --l-mute:#8D9AA5; --l-line:#E6EBEF; --l-card:#FFFFFF; --l-gray:#EFF1F3; --l-node:#E9EEF2;
+  --l-or:#FF8E00; --l-blue:#19A0FF; --l-badge:#009BFD; --l-sel:#4A9FFF; --l-green:#3CC85C; --l-x:rgba(46,58,68,.08);
+  background:var(--l-bg);color:var(--l-ink);font-family:var(--fp);display:flex;flex-direction:column}
+.phone.dk .scr{--l-bg:#121A21; --l-soft:#161F27; --l-sky:#14304A; --l-sky2:#1C3D5E; --l-ink:#F1F4F6; --l-ink2:#C2CCD3; --l-mute:#7F8C97; --l-line:#26323B; --l-card:#1C2730; --l-gray:#26323B; --l-node:#25313A; --l-x:rgba(255,255,255,.1)}
+.sb{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 36px;font-size:15px;font-weight:600;font-family:-apple-system,sans-serif;position:relative;z-index:6;color:var(--l-ink)}
+.sb.w{color:#fff}
+.sb .isl{position:absolute;left:50%;top:11px;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px}
+.sb .ic{display:flex;gap:5px;align-items:center}
+.scr-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative;padding:0 18px 18px}
+.scr-body::-webkit-scrollbar{display:none}
+.scr-body.col{display:flex;flex-direction:column}
+.scr-foot{flex:none;padding:10px 16px 30px;position:relative;z-index:4;background:var(--l-bg)}
+.scr-foot.sky{background:var(--l-sky)}
+.scr-foot.sep{box-shadow:0 -1px 0 var(--l-line)}
+.l-btn{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:12px;background:var(--l-or);color:#fff;font:700 16px/1 var(--fr);letter-spacing:.01em;box-shadow:0 3px 0 #E07A00}
+.l-btn[disabled]{background:#CDD5DC;box-shadow:0 3px 0 #B5BFC7;color:#8F9AA3;cursor:default}
+.l-x{width:44px;height:44px;border-radius:50%;background:var(--l-x);display:grid;place-items:center;color:var(--l-ink);flex:none}
+.l-x svg{width:20px;height:20px}
+.toast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%) translateY(10px);background:rgba(31,42,51,.94);color:#fff;font:600 13px/1.3 var(--f);padding:10px 15px;border-radius:999px;opacity:0;transition:all .25s;pointer-events:none;z-index:40;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.pulse{animation:pulse 1.6s ease-out 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,142,0,.95)}100%{box-shadow:0 0 0 16px rgba(255,142,0,0)}}
+.fromad{display:inline-flex;gap:7px;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:rgba(8,102,255,.1);color:#0659D6;font-size:12px;font-weight:700}
+.phone.dk .fromad{color:#7FB0FF;background:rgba(8,102,255,.2)}
+.flag{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--l-gray);font-size:22px;line-height:1;flex:none;overflow:hidden}
+
+/* Reels, where the Meta ad runs */
+.rlv{position:absolute;inset:0;background:#000;color:#fff;font-family:-apple-system,Roboto,sans-serif}
+.rlv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rlv .rtop{position:absolute;top:50px;left:0;right:0;display:flex;justify-content:space-between;padding:8px 18px;font-weight:700;font-size:22px;z-index:2;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.rlv .rbot{position:absolute;left:0;right:0;bottom:0;padding:60px 16px 34px;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);z-index:2}
+.rlv .who{display:flex;align-items:center;gap:10px}
+.rlv .who img{width:36px;height:36px;border-radius:50%;background:#fff;padding:4px;object-fit:contain}
+.rlv .who b{font-size:15px}.rlv .who small{display:block;font-size:12px;opacity:.8}
+.rlv .capt{font-size:14px;line-height:1.4;margin-top:10px}
+.rlv .ins{margin-top:12px;width:100%;height:44px;border-radius:10px;background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:600;font-size:15px;color:#fff}
+
+/* welcome */
+.wel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 26px 20px}
+.wel h2{font:700 27px/1.25 var(--fr);color:var(--l-ink)}
+.wel img{width:240px;margin-top:30px;mix-blend-mode:multiply}
+.phone.dk .wel img,.phone.dk .ld img{mix-blend-mode:normal;border-radius:26px}
+.wel p{font-size:16px;line-height:1.6;color:var(--l-ink2);margin-top:30px}
+
+/* language picker, from the app */
+.lp-k{font:700 15px/1.2 var(--fr);color:var(--l-ink);margin-top:14px}
+.lp-row{display:flex;align-items:center;gap:12px;background:var(--l-card);border:1.5px solid var(--l-line);border-radius:12px;padding:10px 12px;margin-top:8px;width:100%;text-align:left;font-size:15px;font-weight:600;color:var(--l-ink);position:relative;transition:transform .1s}
+.lp-row:active{transform:scale(.985)}
+.lp-row .ch{margin-left:auto;color:var(--l-mute)}
+.lp-row.on{border-color:var(--l-blue);box-shadow:0 0 0 1px var(--l-blue) inset;background:color-mix(in srgb,var(--l-blue) 6%,var(--l-card))}
+.lp-row.on::after{content:"";margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--l-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/13px no-repeat}
+.lp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.lp-head img{width:64px;height:64px;border-radius:16px;background:#FFC93C;padding:6px;object-fit:contain}
+.lp-s{display:flex;align-items:center;gap:8px;height:42px;border-radius:12px;background:var(--l-gray);padding:0 12px;margin-top:8px;color:var(--l-mute);font-size:14.5px}
+.lp-s input{flex:1;border:0;background:none;font:inherit;color:var(--l-ink);outline:none}
+.lp-s svg{width:17px;height:17px;flex:none}
+
+/* new word, the app's lesson card */
+.lw-top{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:var(--l-mute)}
+.lw-top .crowns{display:flex;gap:8px;color:#D4DEE6}
+.lw-top svg{width:24px;height:24px}
+.lw-bar{height:8px;border-radius:4px;background:var(--l-gray);margin:0 18px;overflow:hidden;flex:none}
+.lw-bar i{display:block;height:100%;width:12%;background:var(--l-or);border-radius:4px}
+.lw-k{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.lw-k b{font:700 16px/1.2 var(--fr)}
+.lw-k span{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--l-line);display:grid;place-items:center;color:var(--l-ink)}
+.lw-img{margin-top:14px;border-radius:14px 14px 0 0;overflow:hidden;background:var(--l-sky);border:1.5px solid var(--l-line);border-bottom:0}
+.lw-img img{width:100%}
+.lw-c{display:flex;align-items:center;gap:12px;border:1.5px solid var(--l-line);padding:12px 14px;background:var(--l-card)}
+.lw-c.on{border:2px solid var(--l-sel)}
+.lw-c.last{border-radius:0 0 14px 14px;border-top:0}
+.lw-c div{flex:1}
+.lw-c .w{font-size:22px;color:var(--l-sel);font-weight:600}
+.lw-c.last .w{color:var(--l-ink);font-size:20px}
+.lw-c .r{font-size:15px;color:var(--l-ink2);margin-top:4px}
+.lw-c .m{font-size:13.5px;color:var(--l-ink2);margin-top:4px}
+.lw-c .snd{display:flex;flex-direction:column;gap:6px}
+.lw-c .snd button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--l-line);display:grid;place-items:center;color:var(--l-ink)}
+.lw-c .snd button.p{border-color:var(--l-sel);color:var(--l-sel)}
+.lw-c .snd svg{width:20px;height:20px}
+
+/* loader: Preparing Lessons, now reading the answers back */
+.ld{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px 40px}
+.ld img{width:230px;mix-blend-mode:multiply;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.ld-bar{width:82%;height:8px;border-radius:4px;background:var(--l-gray);margin-top:8px;overflow:hidden}
+.ld-bar i{display:block;height:100%;width:0;background:#8ED2FE;border-radius:4px;transition:width .3s linear}
+.ld h3{font:700 17px/1.3 var(--fr);color:var(--l-mute);margin-top:14px}
+.ld-list{width:100%;margin-top:26px;display:flex;flex-direction:column;gap:11px}
+.ld-list div{display:flex;gap:10px;align-items:center;font-size:14.5px;line-height:1.35;color:var(--l-mute);transition:color .3s}
+.ld-list div.ok{color:var(--l-ink)}
+.ld-list .ck{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--l-line);display:grid;place-items:center}
+.ld-list div.ok .ck{background:var(--l-green);border-color:var(--l-green)}
+.ld-list .ck svg{width:12px;height:12px;stroke:#fff;stroke-width:3.4;fill:none;opacity:0}
+.ld-list div.ok .ck svg{opacity:1}
+.ld-list b{color:var(--l-blue);font-weight:700}
+
+/* path: the payoff */
+.pa-h{font:700 25px/1.25 var(--fr);margin-top:16px}
+.pa-h em{font-style:normal;color:var(--l-blue)}
+.pa-card{display:flex;align-items:center;gap:12px;border:1.5px solid var(--l-sky2);background:var(--l-sky);border-radius:16px;padding:12px;margin-top:16px}
+.pa-card img{width:96px;border-radius:10px;mix-blend-mode:multiply}
+.phone.dk .pa-card img{mix-blend-mode:normal}
+.pa-card b{display:block;font-size:16px}
+.pa-card small{display:block;font-size:13px;color:var(--l-ink2);margin-top:3px}
+.pa-tl{margin-top:16px;position:relative;padding-left:4px}
+.pa-st{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.pa-st:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:3px;background:var(--l-blue);border-radius:2px;opacity:.35}
+.pa-st i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--l-blue);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.pa-st i svg{width:18px;height:18px}
+.pa-st.or i{background:var(--l-or)}
+.pa-st b{display:block;font-size:15.5px;padding-top:2px}
+.pa-st small{display:block;font-size:13px;color:var(--l-ink2);margin-top:2px;line-height:1.45}
+.pa-note{font-size:12.5px;color:var(--l-mute);margin-top:4px;line-height:1.5}
+
+/* paywall */
+.pw-hero{position:relative;flex:none;background:#E3F4FF}
+.pw-hero img{width:100%;height:112px;object-fit:cover;object-position:center 30%}
+.pw-hero .l-x{position:absolute;left:16px;top:8px;background:rgba(255,255,255,.7);color:#2E3A44}
+.pw-h{font:700 24px/1.22 var(--fr);margin-top:12px}
+.pw-h em{font-style:normal;color:var(--l-or)}
+.pw-chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 4px;border-radius:999px;background:var(--l-sky);font-size:13px;font-weight:600;color:var(--l-ink2);margin-top:10px}
+.pw-chip .flag{width:24px;height:24px;font-size:15px;background:#fff}
+.stars{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;margin-top:12px;color:var(--l-ink2);border-radius:10px;padding:2px 0}
+.stars i{font-style:normal;color:#FF8E00;letter-spacing:1px;font-size:14px}
+.chk{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.chk div{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--l-ink)}
+.chk i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--l-green);display:grid;place-items:center}
+.chk i svg{width:12px;height:12px;stroke:#fff;stroke-width:3.4;fill:none}
+.tl3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px;background:var(--l-sky);border-radius:14px;padding:12px 10px;position:relative}
+.tl3 div{text-align:center;font-size:11.5px;line-height:1.35;color:var(--l-ink2);position:relative}
+.tl3 i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--l-blue);color:#fff;margin:0 auto 6px}
+.tl3 i svg{width:15px;height:15px}
+.tl3 b{display:block;font-size:12.5px;color:var(--l-ink)}
+.plans{margin-top:16px;border-radius:14px}
+.plan{position:relative;display:block;width:100%;text-align:left;background:var(--l-card);color:var(--l-ink);border-radius:14px;padding:14px 14px 12px;margin-bottom:10px;border:2px solid var(--l-line);font-family:var(--fp)}
+.plan.on{border-color:var(--l-or)}
+.plan .tg{position:absolute;top:-11px;right:12px;background:var(--l-badge);color:#fff;font:600 11px/1 var(--fp);padding:5px 8px;border-radius:5px}
+.plan .rw{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.plan b{font-size:16px;font-weight:700}
+.plan .pp{font-size:16px;font-weight:700}
+.plan .pp s{font-size:12px;font-weight:400;color:var(--l-mute);margin-right:5px}
+.plan .rw2{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:13px;color:var(--l-ink2)}
+.plan .tr{color:var(--l-or);font-weight:600}
+.revs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:12px -18px 0;padding:0 18px;border-radius:12px}
+.revs::-webkit-scrollbar{display:none}
+.rv{flex:none;width:318px;scroll-snap-align:center;background:var(--l-soft);border-radius:12px;padding:12px 14px}
+.rv i{font-style:normal;color:#FF8E00;letter-spacing:1px;font-size:13px}
+.rv p{font-size:13px;line-height:1.5;color:var(--l-ink2);margin-top:4px}
+.rv small{display:block;font-size:12px;color:var(--l-mute);margin-top:6px}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:10px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--l-line)}
+.dots i.on{background:var(--l-blue)}
+.restore{display:block;text-align:center;font-size:14px;font-weight:600;color:var(--l-ink2);margin:14px auto 0}
+.legal{font-size:10.5px;line-height:1.55;color:var(--l-mute);margin-top:10px;text-align:center}
+.legal u{color:var(--l-ink2)}
+.fcap{font-size:11.5px;color:var(--l-mute);text-align:center;margin-top:9px}
+
+/* today's paywall, as it ships */
+.te{background:var(--l-sky);position:relative}
+.te-top{flex:none;height:56px;display:flex;align-items:center;padding:0 16px;position:relative}
+.te-top .lg{position:absolute;left:50%;transform:translateX(-50%);width:108px;height:46px;background:url(img/ling-logo-a.png) center/contain no-repeat}
+.phone.dk .te-top .lg{filter:invert(1) hue-rotate(180deg)}
+.te-h{font:700 22px/1.25 var(--fr);text-align:center;margin-top:16px}
+.te-s{font-size:14.5px;text-align:center;color:var(--l-ink2);margin-top:8px}
+.te-k{font:700 16px/1.2 var(--fr);text-align:center;margin-top:30px}
+.te-tl{display:flex;gap:16px;margin-top:22px}
+.te-rail{flex:none;width:30px;border-radius:15px;background:var(--l-blue);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12px 0;color:#fff}
+.te-rail svg{width:17px;height:17px}
+.te-tl ul{list-style:none;display:flex;flex-direction:column;gap:16px}
+.te-tl b{display:block;font-size:15px}
+.te-tl span{display:block;font-size:13.5px;line-height:1.45;color:var(--l-ink2);margin-top:2px}
+.cap-today{margin:18px 0 6px;border:1.5px dashed var(--l-mute);border-radius:14px;padding:12px;text-align:center;font-size:12.5px;color:var(--l-ink2);line-height:1.5;font-family:var(--f)}
+.t-h{font:700 22px/1.25 var(--fr);margin-top:16px}
+
+/* home, where the X lands */
+.hm-top{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.hm-top .flag{width:36px;height:36px;font-size:24px}
+.hm-top span.cnt{display:flex;gap:16px;font-weight:700;font-size:15px;color:var(--l-ink)}
+.hm-lvl{flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:var(--l-soft);border-top:1px solid var(--l-line);border-bottom:1px solid var(--l-line)}
+.hm-lvl b{font-size:14px}
+.hm-lvl small{display:block;font-size:12px;color:var(--l-mute);margin-top:2px}
+.hm-unit{display:flex;align-items:center;gap:12px;border:2px solid #9ED3FA;border-radius:14px;padding:10px 12px;margin-top:12px;background:var(--l-card)}
+.hm-unit img{width:76px;mix-blend-mode:multiply;border-radius:8px}
+.phone.dk .hm-unit img{mix-blend-mode:normal}
+.hm-unit small{font-size:12px;color:var(--l-mute)}
+.hm-unit b{display:block;font:700 17px/1.2 var(--fr);color:#1C6FB8}
+.phone.dk .hm-unit b{color:#7CC4FF}
+.hm-path{position:relative;height:330px;margin-top:6px}
+.node{position:absolute;width:62px;height:62px;border-radius:18px;background:var(--l-node);display:grid;place-items:center;color:#9AA8B3;box-shadow:0 4px 0 #D3DCE3}
+.phone.dk .node{box-shadow:0 4px 0 #1B252D}
+.node svg{width:28px;height:28px}
+.node.cur{background:#DDF0FF;color:#1C8EF0;outline:3px solid var(--l-or);outline-offset:5px;box-shadow:0 4px 0 #9ED3FA}
+.hm-path .ln{position:absolute;background:#9ED3FA;border-radius:3px}
+.hm-path .ln.g{background:var(--l-node)}
+.tabbar{flex:none;height:78px;padding-bottom:22px;border-top:1px solid var(--l-line);display:flex;align-items:center;justify-content:space-around;font-size:11px;color:var(--l-mute);background:var(--l-bg)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar div.on{color:var(--l-or)}
+.tabbar svg{width:22px;height:22px}
+
+.ideas{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:56px}
+@media(max-width:800px){.ideas{grid-template-columns:1fr}}
+.idea{background:var(--cream);border-radius:16px;padding:22px 24px;cursor:pointer;transition:background .15s}
+.idea:hover{background:var(--cream2)}
+.idea:last-child{grid-column:1/-1}
+.idea .n{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-lift);font-weight:600}
+.idea h3{font-size:19px;font-weight:600;letter-spacing:-.02em;margin-top:4px;line-height:1.3;color:var(--ink)}
+.idea p{font-size:14.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+.idea .kept{font-size:13px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.qr{position:relative;overflow:hidden;display:flex;gap:26px;align-items:center;color:#fff;border-radius:20px;padding:30px 32px;margin-top:40px;flex-wrap:wrap}
+.qr>*{position:relative;z-index:2}
+.qr img.code{width:123px;height:123px;background:#fff;border-radius:12px;padding:0;image-rendering:pixelated}
+.qr h3{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.qr p{font-size:15px;color:rgba(255,255,255,.86);margin-top:4px;max-width:520px}
+.qr .demo{margin-left:auto;background:#fff;color:var(--ink);height:48px;padding:0 24px;font-size:16px}
+@media(max-width:1080px){.qr img.code{display:none}}
+@media(max-width:700px){.qr .demo{margin-left:0}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-in">
+  <span class="logo" role="img" aria-label="Ling"></span>
+  <span class="sep"></span><span class="lbl">Growth audit · by Adapty</span>
+  <div class="tabs"><button data-v="over" class="on">Overview</button><button data-v="pw">Prototype</button></div>
+  <a class="demo" href="https://calendly.com/d/cty4-37z-zqj" target="_blank" rel="noopener">Book a demo</a>
+</div></nav>
+
+<!-- ======================= OVERVIEW ======================= -->
+<div class="view on" id="view-over">
+  <header class="hero hero-frame sky-bg">
+    <div class="hellos" id="hellos" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <div>
+        <div class="eyebrow">Growth audit · December 2026 · Prepared by Adapty</div>
+        <h1>Every install picks a language. <em class="g">The paywall never says it.</em></h1>
+        <p class="lead">A new user picks Thai or Amharic under “I want to learn”, then meets “Activate our 7-day FREE trial” and “Choose Your Plan”. Neither screen names the language. “Welcome to Ling!” and the first lesson come after the paywall. Your Pro tab already says “Speak Amharic after 3 months”. Here is a first launch that opens with that line, in your design, at your prices.</p>
+        <div class="cta-row">
+          <button class="btn-w" data-open="pw">Open the three flows</button>
+          <button class="btn-o" data-walk>▶ Watch the 30-second walkthrough</button>
+        </div>
+        <p class="byline">Built from your live iOS flow, your App Store listing and the Meta ads you run today.</p>
+      </div>
+      <div class="fan" aria-hidden="true">
+        <img src="img/fan1.jpg" style="left:0;top:70px;transform:rotate(-8deg)" alt="">
+        <img src="img/fan2.jpg" style="left:29%;top:16px;transform:rotate(-1deg);z-index:2" alt="">
+        <img src="img/fan3.jpg" style="left:58%;top:80px;transform:rotate(7deg)" alt="">
+        <img class="j" src="img/ling-mark-a.png" style="background:#FFC93C" alt="">
+      </div>
+    </div>
+  </header>
+
+  <div class="stats"><div class="wrap">
+    <div class="stat"><b><i>★</i> 4.7</b><span>from 18K ratings on the US App Store</span></div>
+    <div class="stat"><b>80</b><span>languages in one subscription, as your listing says</span></div>
+    <div class="stat"><b>2</b><span>screens before a new user sees a plan</span></div>
+    <div class="stat"><b>0</b><span>times the paywall names the language they picked</span></div>
+  </div></div>
+
+  <section class="sec"><div class="wrap about">
+    <div>
+      <div class="kick">What this is</div>
+      <h2 class="sec-h">We installed Ling, walked the first launch, then rebuilt <b>the screens between “I want to learn” and the paywall</b>.</h2>
+      <p class="sec-p">Adapty powers subscriptions for 30,000+ apps, so we see what moves purchases across the market. Nearly 500 apps build their paywalls and onboarding in Adapty Flow Builder, and millions of dollars in subscription revenue pass through it every month. For Ling we looked for the gap between what the app already knows about a new user and what it shows them.</p>
+      <div class="flowp">
+        <div class="k2">Your first launch today</div>
+        <div><i>1</i><span>“I speak” and “I want to learn”, with flags and search across 80 languages. <b>Good, kept, and now used.</b></span></div>
+        <div><i>2</i><span>“Activate our 7-day FREE trial”, then “Choose Your Plan”: Annual or 1 month.</span></div>
+        <div><i>3</i><span>“Welcome to Ling!” and “Preparing Lessons”, after the paywall.</span></div>
+        <div><i>4</i><span>The first lesson: “New word! Tap to replay”. <b>Kept, now before the price.</b></span></div>
+      </div>
+    </div>
+    <div>
+      <div class="note"><h4><i>1</i>Your design, not ours</h4><p>Your orange #FF8E00 buttons, the sky blue #E3F4FF behind your trial timeline, the blue rail, the monkey and the globe, your plan cards with the blue “Unlimited free access for 7 days” tag, your language rows and your lesson card. Only the order changes.</p></div>
+      <div class="note"><h4><i>2</i>Your prices, as published</h4><p>EUR 79.99 a year with a 7-day free trial, EUR 14.99 a month, and EUR 249.99 lifetime from your Pro tab, on the EU store we recorded. Yearly costs 55% less than twelve months of monthly. No invented discount, no timer, no new trial.</p></div>
+      <div class="note"><h4><i>3</i>You may have tested some of this</h4><p>We cannot see your experiment history. Tell us what you already ran and we will go deeper on the rest.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sec" id="ads" style="padding-top:0"><div class="wrap">
+    <div class="kick">Your ads on Meta</div>
+    <h2 class="sec-h">Your ads sell switching from Duolingo and learning Thai. <b>The first launch is the same for both.</b></h2>
+    <p class="sec-p">The Meta Ad Library shows Ling’s page running creator videos and animated ads in December 2026. Two promises lead: leave Duolingo for something better, and learn one language, Thai first, the way people speak it. Each install still meets the same language list and the same two paywall screens.</p>
+    <div class="adtabs" id="adtabs"></div>
+    <div class="lib" id="lib"></div>
+    <p class="lib-foot">Some ads send people to a web onboarding at survey.ling-app.com instead of the App Store. This audit covers the app. Adapty can pick the flow at first open from the campaign the install came from, through the attribution you already run (AppsFlyer). When you add a new ad, it gets its own first screen the same day, with no app release.</p>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="kick">The five ideas</div>
+    <h2 class="sec-h">Ranked by what we would <b>test first</b>.</h2>
+    <p class="sec-p">Tap any of them to open that screen on all three phones.</p>
+    <div class="list" id="list"></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="kick">Potential outcome</div>
+    <h2 class="sec-h">Five ideas, <b>one paywall that speaks their language</b>.</h2>
+    <div class="outc">
+      <div class="osh sky-bg">
+        <img src="img/welcome.jpg" alt="">
+        <div class="k">Run together</div>
+        <h3>The language they picked, carried all the way to the price</h3>
+        <div class="nums"><div><b>+20%</b><span>trial starts</span></div><div><b>+13%</b><span>ARPU</span></div></div>
+        <p class="cap">The low end of Adapty’s ranges when the language is captured, read back, turned into a path and named on the paywall. Each part is its own A/B test against today’s flow.</p>
+      </div>
+      <div class="dos">
+        <div class="do"><div class="k">Do this week</div><h4>Name the language on the paywall</h4><p>One headline that reads the answer to “I want to learn”, on the screen you already ship. Built in Flow Builder, live without an app release.</p></div>
+        <div class="do"><div class="k">Then</div><h4>Move the first word ahead of the price</h4><p>“Welcome to Ling!”, one “New word!” card and the path, then one paywall whose X closes into the Learn tab.</p></div>
+        <div class="do"><div class="k">And measure</div><h4>Judge each language and each ad on revenue</h4><p>Adapty reports trial starts and revenue per install for every language and every Meta campaign, so spend follows the languages that pay.</p></div>
+      </div>
+    </div>
+    <div class="endcta"><button class="btn-k" data-open="pw">Open the prototype</button><a class="btn-l" href="https://calendly.com/d/cty4-37z-zqj" target="_blank" rel="noopener">Book a demo</a></div>
+    <p class="foot">Impact ranges are Adapty’s expected effect from teardowns and A/B tests across subscription apps, not measured lift for Ling. Screens, copy, illustrations, the three reviews (Carlos4Less, fernyquando, GershonB) and the prices come from the Ling iOS app as recorded on 14 December 2026 on an EU storefront: EUR 79.99 a year with a 7-day free trial, EUR 14.99 a month, and EUR 249.99 lifetime on the Pro tab. “Learn 300 words per month” and “Speak Amharic after 3 months” are from Ling’s Pro screen. 4.7 from 18K ratings, 80 languages, the Apps We Love feature and “annual plans include a 7-day free trial” come from the US App Store listing (version 9.3.0). The ads, their copy and start dates are from the Meta Ad Library, Ling’s page. “55% less” is EUR 79.99 against 12 × EUR 14.99 = EUR 179.88. The “speaking by” date on the path screen is today plus Ling’s own three months. Dark mode is an approximation.</p>
+  </div></section>
+</div>
+
+<!-- ======================= PROTOTYPE ======================= -->
+<div class="view" id="view-pw">
+  <div class="wrap pwv">
+    <div class="kick">Prototype · one first launch per language</div>
+    <h1>Three new learners. <b>Three languages.</b></h1>
+    <p class="sub">One install from your Duolingo-switch ad, one from your Thai ad, one from the App Store. Same screens, same prices. Tap the steps, or tap inside any phone: pick a language, hear a first word, choose a plan, close it.</p>
+    <div class="tools">
+      <div class="seg" id="theme"><button data-th="light" class="on">Light</button><button data-th="dark">Dark</button></div>
+      <button class="wt" id="wt" data-walk>▶ 30-second walkthrough</button>
+    </div>
+    <div class="steps" id="steps">
+      <button data-st="today" class="td">Today</button><button data-st="arrive">1 · Arrive</button><button data-st="lang">2 · Language</button><button data-st="word">3 · First word</button><button data-st="load">4 · Loader</button><button data-st="path">5 · Your path</button><button data-st="pw" class="on">6 · Paywall</button>
+    </div>
+    <p class="stcap" id="stcap"></p>
+    <div class="dcap" id="dcap"><div class="dcap-in"><span id="dtx"></span><div class="pr"><i id="dpr"></i></div></div></div>
+    <div class="trio" id="trio"></div>
+    <div class="ideas" id="ideas"></div>
+    <div class="qr sky-bg">
+      <img class="code" src="img/qr.svg" alt="QR code to this prototype">
+      <div><h3>Try it on your phone</h3><p>Scan to open the three flows in your hand. Every screen is buildable in Adapty Flow Builder and testable against today’s.</p></div>
+      <a class="demo" href="https://calendly.com/d/cty4-37z-zqj" target="_blank" rel="noopener">Book a demo</a>
+    </div>
+  </div>
+</div>
+
+<script>
+var $=function(s,r){ return (r||document).querySelector(s); }, $$=function(s,r){ return [].slice.call((r||document).querySelectorAll(s)); };
+function SV(d,w){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.2)+'" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'; }
+var CHK='<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var IX=SV('<path d="M18 6 6 18M6 6l12 12"/>',2.4);
+var ISND=SV('<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>');
+var ISNAIL=SV('<path d="M4 18h13a3 3 0 0 0 3-3V9M7 18a5 5 0 1 1 5-5c0 2-1.5 3-3 3s-2-1-2-2 1-1.5 1.5-1.5"/><path d="M20 9l-1-3M20 9l1-3"/>',1.8);
+var IBOOK=SV('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6M9 11h4"/>',2);
+
+var G={ theme:'light', step:'pw' };
+function L(en){ return en; }
+
+/* languages: the rows of Ling's own list */
+var LANG={
+ sq:{n:'Albanian',f:'🇦🇱',w:'Përshëndetje',r:'pershendetje',w2:'Përshëndetje, Tom',r2:'pershendetje, Tom'},
+ am:{n:'Amharic',f:'🇪🇹',w:'ሰላም',r:'sälam',w2:'ሰላም ቶም',r2:'sälam Tom'},
+ ja:{n:'Japanese',f:'🇯🇵',w:'こんにちは',r:'konnichiwa',w2:'こんにちは、トム',r2:'konnichiwa, Tomu'},
+ ko:{n:'Korean',f:'🇰🇷',w:'안녕하세요',r:'annyeonghaseyo',w2:'안녕하세요, 톰',r2:'annyeonghaseyo, Tom'},
+ sr:{n:'Serbian',f:'🇷🇸',w:'Здраво',r:'zdravo',w2:'Здраво, Томе',r2:'zdravo, Tome'},
+ tl:{n:'Tagalog',f:'🇵🇭',w:'Kumusta',r:'kumusta',w2:'Kumusta, Tom',r2:'kumusta, Tom'},
+ th:{n:'Thai',f:'🇹🇭',w:'สวัสดี',r:'sawàtdii',w2:'สวัสดี ทอม',r2:'sawàtdii Tom'},
+ vi:{n:'Vietnamese',f:'🇻🇳',w:'Xin chào',r:'sin chào',w2:'Xin chào Tom',r2:'sin chào Tom'}
+};
+var LORD=['sq','am','ja','ko','sr','tl','th','vi'];
+
+/* three audiences */
+var PH=[
+ { id:'duo', src:'meta', vid:'duo', ring:'#0866FF', lang:'tl', mt:'Meta ad', pill:'Tired of Duolingo’s AI?', cap:'Tired of Duolingo’s AI? Switch to this language app now!', lab:['From your Duolingo-switch ad','They came to switch apps. Their language shows up in the headline, the path and the plan they pay for.'] },
+ { id:'thai', src:'meta', vid:'thai', ring:'#FF8E00', lang:'th', mt:'Meta ad', pill:'Learn basic Thai', cap:'Learn basic Thai with the Ling app. Download for free today! 🇹🇭', lab:['From your Thai ad','Thai arrives already picked. The paywall says “Speak Thai after 3 months”.'] },
+ { id:'org', src:'store', ring:'#19A0FF', lang:'am', mt:'App Store', pill:'Picks Amharic', lab:['App Store install','The language from the recording. The first word is ሰላም, the headline is your own Pro line.'] }
+];
+
+var ADS=[
+ { k:'duo', tab:'Switch from Duolingo', hook:'“Tired of Duolingo’s AI? Switch to this language app now!”', meta:'Meta · since 1 September 2026 · 21 seconds · 2 ads use this creative', inad:'A creator talks to camera about leaving Duolingo, scrolls your “I speak / I want to learn” list and a writing exercise, and ends on Try Ling now.', promise:'A better app than the one they are quitting, with more languages and real skills.', today:'The same language list as everyone, then the two paywall screens, which never name the language.', rebuild:'Their language is the headline: “Speak Tagalog after 3 months”, with a first word and a path before the price.', ph:0 },
+ { k:'thai', tab:'Learn Thai', hook:'“Learn basic Thai with the Ling app. Download for free today! 🇹🇭”', meta:'Meta · since 17 August 2026 · 20 seconds · 7 ads use this creative', inad:'A Thai speaker says Ling teaches real conversation, not textbook Thai, “as a survival tool”.', promise:'Everyday Thai they can use, starting now.', today:'The language list, where Thai has to be found again, then “Activate our 7-day FREE trial”.', rebuild:'Thai arrives already picked, the first word is สวัสดี, and the paywall says “Speak Thai after 3 months”.', ph:1 },
+ { k:'better', tab:'A better way', hook:'“There’s a better way to learn languages. It’s called Ling. Download now!”', meta:'Meta · since 1 December 2026 · 36 seconds · several versions, links to the App Store', inad:'Your globe asks “Duolingo isn’t working out for you, try something else?”, then shows your course picker and listening, reading and writing exercises.', promise:'The same switch from Duolingo, told by your mascot.', today:'The App Store, then the same first launch as everyone.', rebuild:'Same as the switch ad: their language leads the paywall.', ph:0 }
+];
+
+var IDEAS=[
+ { t:'Name their language in the paywall headline', p:'Today everyone reads “Activate our 7-day FREE trial”, then “Choose Your Plan”. Your Pro tab already says “Speak Amharic after 3 months”. Here that line is the headline, with the language from “I want to learn”: “Speak Thai after 3 months”.', o:'CR +15–20%', u:'to trial start', st:'pw', hl:'head', kept:'Kept: your sky-blue header, the monkey and globe, your trial timeline, now on the same screen as the plans.' },
+ { t:'Let them hear a first word before you ask', p:'Today the paywall comes before “Welcome to Ling!” and before any lesson. Here “Welcome to Ling!” opens the app, and one “New word! Tap to replay” card in their language comes before the price.', o:'CR +10–20%', u:'to trial start', st:'word', hl:'word', kept:'Kept: your lesson card, the hand illustration, the sound and slow buttons.' },
+ { t:'Show their path before the price', p:'Today nothing between the language list and the paywall says what happens next. Here one screen lays out Unit 1 Greetings, your own “300 words per month”, and a date three months out for speaking.', o:'CR +10–20%', u:'to trial start', st:'path', hl:'path', kept:'Kept: your Beginner level, Unit 1 Greetings, your monkey and globe.' },
+ { t:'Make “Preparing Lessons” read their answers back', p:'Today “Preparing Lessons 57%” shows only a number, and only after the paywall. Here the same monkey and bar name the course, the level and the word they just learned, then move on by themselves.', o:'CR +10–15%', u:'to trial start', st:'load', hl:'ld', kept:'Kept: your monkey on the book, your blue progress bar.' },
+ { t:'Put 4.7 stars from 18K ratings next to the plans', p:'Today the plan screen shows five stars over one review, with no rating, no count and no mention that Apple features Ling in Apps We Love. Here that line sits above the plans, with your three reviews below.', o:'CR +5–10%', u:'to trial start', st:'pw', hl:'proof', kept:'Kept: your review carousel, verbatim, and all three plans, Lifetime included.' }
+];
+
+var TCAP={
+ today:'<b>Today:</b> two screens, “Activate our 7-day FREE trial” then “Choose Your Plan”, the same for every language. Tap Continue, then the X.',
+ arrive:'<b>Step 1.</b> Two installs from your Meta ads, one from the App Store. Tap Install now. “Welcome to Ling!” moves to the front.',
+ lang:'<b>Step 2.</b> Your “I speak / I want to learn” list, untouched. Each phone has its language: change it and watch every later screen follow.',
+ word:'<b>Step 3. Proposed:</b> one “New word!” card in their language, before the paywall instead of after it.',
+ load:'<b>Step 4. Proposed:</b> “Preparing Lessons” names the course, the level and the word they just learned.',
+ path:'<b>Step 5. Proposed:</b> their path: Unit 1, 300 words a month, speaking in three months, with a date.',
+ pw:'<b>Step 6. Proposed:</b> one paywall that says their language. Scroll a phone, pick a plan, tap the X: it closes straight into the Learn tab.'
+};
+
+var COL=PH.map(function(){ return {}; });
+function initCol(i){ var c=COL[i]; c.lang=PH[i].lang; c.plan='y'; c.ld=0; c.q=''; return c; }
+PH.forEach(function(p,i){ initCol(i); });
+function LG(i){ return LANG[COL[i].lang]; }
+
+/* the speaking date: today plus Ling's own three months */
+function inMonths(n){ var d=new Date(); d.setMonth(d.getMonth()+n); return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}); }
+
+function sb(w){ return '<div class="sb'+(w?' w':'')+'"><span>9:41</span><i class="isl"></i><span class="ic"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="2" fill="currentColor"/></svg></span></div>'; }
+function fromAd(i){ return PH[i].src==='meta'?'<span class="fromad">▶ From your Meta ad</span>':''; }
+
+function scrReels(i){
+  var p=PH[i];
+  return '<div class="rlv"><video src="img/'+p.vid+'.mp4" autoplay muted loop playsinline poster="img/ad-'+p.vid+'.jpg"></video>'+
+   '<div class="rtop"><span>Reels</span><span>⋯</span></div>'+
+   '<div class="rbot"><div class="who"><img src="img/ling-mark-a.png" alt=""><div><b>Ling</b><small>Sponsored</small></div></div><p class="capt">'+p.cap+'</p>'+
+   '<button class="ins" data-act="install"><span>Install now</span><span>›</span></button></div></div>'+sb(1);
+}
+function scrWelcome(i){
+  return sb()+'<div class="scr-body col"><div class="wel">'+(fromAd(i)?'<div style="margin-bottom:26px">'+fromAd(i)+'</div>':'')+
+   '<h2>Welcome to Ling!</h2><img src="img/welcome.jpg" alt=""><p>We’re so happy to have you on board!<br>Time to start your first lesson.</p></div></div>'+
+   '<div class="scr-foot"><button class="l-btn" data-act="welnext">Continue</button></div>';
+}
+function scrLang(i){
+  var c=COL[i];
+  var rows=LORD.filter(function(k){ return !c.q||LANG[k].n.toLowerCase().indexOf(c.q)===0; }).map(function(k){ var l=LANG[k]; return '<button class="lp-row'+(c.lang===k?' on':'')+'" data-act="lang" data-l="'+k+'"><span class="flag">'+l.f+'</span>'+l.n+'</button>'; }).join('');
+  return sb()+'<div class="scr-body">'+
+   (PH[i].id==='thai'?'<div style="margin-top:4px">'+'<span class="fromad">▶ Thai picked from your ad</span></div>':'')+
+   '<div class="lp-head"><div><div class="lp-k" style="margin-top:12px">I speak</div></div><img src="img/ling-mark-a.png" alt=""></div>'+
+   '<button class="lp-row" data-act="speak"><span class="flag">🇺🇸</span>English<span class="ch">›</span></button>'+
+   '<div class="lp-k" style="margin-top:20px">I want to learn</div>'+
+   '<label class="lp-s">'+SV('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>')+'<input data-q placeholder="Search languages" value="'+c.q+'"></label>'+
+   '<div data-rows>'+rows+'</div><p class="pa-note" style="text-align:center;margin-top:10px">80 languages · scroll for all of them</p></div>'+
+   '<div class="scr-foot"><button class="l-btn" data-act="langnext">Continue</button></div>';
+}
+function scrWord(i){
+  var l=LG(i);
+  return sb()+'<div class="lw-top">'+SV('<path d="M18 6 6 18M6 6l12 12"/>',2.4)+'<span class="crowns">'+SV('<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',1.6)+SV('<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',1.6)+SV('<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',1.6)+'</span>'+SV('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',1.8)+'</div>'+
+   '<div class="lw-bar"><i></i></div>'+
+   '<div class="scr-body"><div class="lw-k"><b>New word! Tap to replay</b><span>'+SV('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',1.8)+'</span></div>'+
+   '<div data-hl="word" style="border-radius:14px"><div class="lw-img"><img src="img/hand.jpg" alt=""></div>'+
+   '<div class="lw-c on"><div><div class="w">'+l.w+'</div><div class="r">'+l.r+'</div><div class="m">hello</div></div><div class="snd"><button class="p" data-act="snd">'+ISND+'</button><button data-act="slow">'+ISNAIL+'</button></div></div>'+
+   '<div class="lw-c last"><div><div class="w">'+l.w2+'</div><div class="r"><b>'+l.r2.split(/[ ,]/)[0]+'</b>'+l.r2.slice(l.r2.split(/[ ,]/)[0].length)+'</div><div class="m"><b>Hello</b>, Tom.</div></div><div class="snd"><button data-act="snd">'+ISND+'</button><button data-act="slow">'+ISNAIL+'</button></div></div></div></div>'+
+   '<div class="scr-foot"><button class="l-btn" data-act="wordnext">Continue</button></div>';
+}
+function loadLines(i){
+  var l=LG(i);
+  return ['Your course: <b>'+l.n+'</b>, taught in English','Starting at <b>Beginner</b> · Unit 1: Greetings','Your first word, learned: <b>'+l.r+'</b>','Native-speaker audio for every lesson'];
+}
+function scrLoad(i){
+  var c=COL[i], ln=loadLines(i), n=c.ld||0, pct=[12,37,61,84,100][n];
+  return sb()+'<div class="scr-body col" style="padding-bottom:0"><div class="ld" data-hl="ld" style="border-radius:16px"><img src="img/loader.jpg" alt="">'+
+   '<div class="ld-bar"><i style="width:'+pct+'%"></i></div><h3>Preparing Lessons <span data-pct>'+pct+'</span>%</h3>'+
+   '<div class="ld-list">'+ln.map(function(t,k){ return '<div'+(k<n?' class="ok"':'')+'><span class="ck">'+CHK+'</span><span>'+t+'</span></div>'; }).join('')+'</div></div></div>';
+}
+function scrPath(i){
+  var l=LG(i);
+  return sb()+'<div class="scr-body" data-hl="path">'+
+   '<h2 class="pa-h">Your <em>'+l.n+'</em> path is ready</h2>'+
+   '<div class="pa-card"><img src="img/unit.jpg" alt=""><div><b><span class="flag" style="width:24px;height:24px;font-size:15px;vertical-align:-6px;margin-right:6px;background:#fff">'+l.f+'</span>'+l.n+', from English</b><small>Beginner · Unit 1: Greetings · 0/18</small></div></div>'+
+   '<div class="pa-tl">'+
+    '<div class="pa-st"><i>'+SV('<path d="M20 6 9 17l-5-5"/>',3)+'</i><div><b>Today</b><small>Your first word: '+l.w+' ('+l.r+')</small></div></div>'+
+    '<div class="pa-st"><i>1</i><div><b>Every month</b><small>Learn 300 words, with native-speaker audio</small></div></div>'+
+    '<div class="pa-st or"><i>3</i><div><b>By '+inMonths(3)+'</b><small>Speak '+l.n+' after 3 months</small></div></div>'+
+   '</div><p class="pa-note">Speaking, reading, writing and listening, in bite-sized lessons. Change your language any time.</p></div>'+
+   '<div class="scr-foot"><button class="l-btn" data-act="pathnext">Continue</button></div>';
+}
+var REVS=[['Loving the user friendliness of the app and sharpening my Khmer skills at my pace','Carlos4Less'],['I love the variety of different languages and the huge amount of words that I can learn!','fernyquando'],['I am relearning Hebrew and learning Arabic. Lessons start easy and gradually build.','GershonB']];
+function scrPW(i){
+  var c=COL[i], l=LG(i), p=c.plan;
+  var cta=p==='y'?'Try for EUR 0.00':'Continue';
+  var cap=p==='y'?'7 days free, then EUR 79.99/year. Cancel anytime.':p==='m'?'EUR 14.99 a month. Cancel anytime.':'EUR 249.99, once. Yours for life.';
+  return '<div class="pw-hero">'+sb()+'<img src="img/hero.png" alt=""><button class="l-x" data-act="x" style="top:54px">'+IX+'</button></div>'+
+   '<div class="scr-body">'+
+   '<h2 class="pw-h" data-hl="head" style="border-radius:10px">Speak <em>'+l.n+'</em> after 3 months</h2>'+
+   '<span class="pw-chip"><span class="flag">'+l.f+'</span>Your course · '+l.n+' · Unit 1 Greetings</span>'+
+   '<div class="stars" data-hl="proof"><i>★★★★★</i><span>4.7 · 18K ratings · Apps We Love on the App Store</span></div>'+
+   '<div class="chk"><div><i>'+CHK+'</i>Learn 300 words per month</div><div><i>'+CHK+'</i>All 80 languages in one subscription</div><div><i>'+CHK+'</i>Real native-speaker audio</div><div><i>'+CHK+'</i>Ad-free experience</div></div>'+
+   '<div class="plans" data-hl="plans">'+
+    '<button class="plan'+(p==='y'?' on':'')+'" data-act="plan" data-p="y"><span class="tg">Unlimited free access for 7 days</span><div class="rw"><b>12 months</b><span class="pp">EUR 79.99</span></div><div class="rw2"><span class="tr">7-day free trial</span><span>EUR 6.67/mo · 55% less</span></div></button>'+
+    '<button class="plan'+(p==='m'?' on':'')+'" data-act="plan" data-p="m"><div class="rw"><b>1 month</b><span class="pp">EUR 14.99</span></div><div class="rw2"><span>No trial</span><span>EUR 14.99/mo</span></div></button>'+
+    '<button class="plan'+(p==='l'?' on':'')+'" data-act="plan" data-p="l"><div class="rw"><b>Lifetime</b><span class="pp">EUR 249.99</span></div><div class="rw2"><span>No trial</span><span>One-time payment</span></div></button></div>'+
+   '<div class="tl3"><div><i>'+SV('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/>')+'</i><b>Today</b>Full access to Ling</div><div><i>'+SV('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>')+'</i><b>Day 5</b>A reminder before it ends</div><div><i>'+SV('<path d="M20 6 9 17l-5-5"/>',3)+'</i><b>Day 7</b>Paid unless cancelled</div></div>'+
+   '<div class="revs" data-hl="rev">'+REVS.map(function(r){ return '<div class="rv"><i>★★★★★</i><p>'+r[0]+'</p><small>by '+r[1]+'</small></div>'; }).join('')+'</div><div class="dots">'+REVS.map(function(r,k){ return '<i'+(k===0?' class="on"':'')+'></i>'; }).join('')+'</div>'+
+   '<button class="restore" data-act="restore">Restore</button>'+
+   '<p class="legal">Renews automatically unless canceled at least 24 hours before the subscription period ends. Secured with iTunes. Cancel anytime.<br><u>Terms of Use</u> and <u>Privacy Policy</u></p></div>'+
+   '<div class="scr-foot sep"><button class="l-btn" data-act="buy">'+cta+'</button><p class="fcap">'+cap+'</p></div>';
+}
+function scrToday(i){
+  return '<div class="te" style="display:flex;flex-direction:column;height:100%">'+sb()+'<div class="te-top"><button class="l-x" data-act="tx">'+IX+'</button><i class="lg"></i></div>'+
+   '<div class="scr-body"><h2 class="te-h">Activate our 7-day FREE trial</h2><p class="te-s">To get access to all lessons on the app</p><p class="te-k">How the free trial works:</p>'+
+   '<div class="te-tl"><div class="te-rail">'+SV('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0"/>')+SV('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>')+SV('<path d="M20 6 9 17l-5-5"/>',3)+'</div><ul>'+
+   '<li><b>Today</b><span>Full access to Ling app</span></li><li><b>Day 5</b><span>Get a reminder about when your free trial will expire. Cancel anytime within the next 2 days</span></li><li><b>Day 7</b><span>Your trial will convert to a paid subscription unless cancelled</span></li></ul></div>'+
+   '<div class="cap-today">Screen 1 of 2, the same for every language. The plans are on the next screen; Lifetime is only on the Pro tab.</div></div>'+
+   '<div class="scr-foot sky"><button class="l-btn" data-act="tnext">Continue</button></div></div>';
+}
+function scrToday2(i){
+  return '<div class="pw-hero">'+sb()+'<img src="img/hero.png" alt=""><button class="l-x" data-act="x" style="top:54px">'+IX+'</button></div>'+
+   '<div class="scr-body" style="background:var(--l-soft)"><h2 class="t-h">Choose Your Plan</h2>'+
+   '<div class="revs" style="margin-top:6px">'+REVS.map(function(r){ return '<div class="rv" style="background:none;padding-left:0"><i>★★★★★</i><p>'+r[0]+'</p><small>by '+r[1]+'</small></div>'; }).join('')+'</div><div class="dots">'+REVS.map(function(r,k){ return '<i'+(k===0?' class="on"':'')+'></i>'; }).join('')+'<i></i></div>'+
+   '<div class="plans" style="margin-top:26px"><button class="plan on" data-act="tbuy"><span class="tg">Unlimited free access for 7 days</span><div class="rw"><b>Annual</b><span class="pp"><s>EUR 129.99</s>EUR 79.99</span></div><div class="rw2"><span class="tr">7-day free trial</span><span>EUR 6.67/mo</span></div></button>'+
+   '<button class="plan" data-act="tbuy"><div class="rw"><b>1 month</b><span class="pp">EUR 14.99</span></div><div class="rw2"><span>No trial</span><span>EUR 14.99/mo</span></div></button></div>'+
+   '<button class="restore">Restore</button><p class="legal">Renews automatically unless canceled at least 24 hours before the subscription period ends. Secured with iTunes. Cancel anytime.</p>'+
+   '<div class="cap-today">Screen 2 of 2. No language, no rating, two plans. The X closes into the app.</div></div>'+
+   '<div class="scr-foot"><button class="l-btn" data-act="tbuy">Try for EUR 0.00</button></div>';
+}
+function scrHome(i){
+  var l=LG(i);
+  return sb()+'<div class="hm-top"><span class="flag">'+l.f+'</span><span class="cnt"><span>🌙 0</span><span>💎 0</span></span></div>'+
+   '<div class="hm-lvl"><div><b>Beginner</b><small>👑 0/216</small></div><span>›</span></div>'+
+   '<div class="scr-body"><div class="hm-unit"><img src="img/unit.jpg" alt=""><div><small>👑 0/18</small><b>Greetings</b></div></div>'+
+   '<div class="hm-path"><i class="ln" style="left:48px;top:0;width:6px;height:46px"></i><i class="ln" style="left:48px;top:40px;width:110px;height:6px"></i><i class="ln g" style="left:186px;top:40px;width:96px;height:6px"></i><i class="ln g" style="left:278px;top:40px;width:6px;height:130px"></i><i class="ln g" style="left:100px;top:170px;width:184px;height:6px"></i><i class="ln g" style="left:100px;top:170px;width:6px;height:110px"></i>'+
+   '<div class="node cur" style="left:140px;top:14px">'+IBOOK+'</div><div class="node" style="left:250px;top:110px">'+IBOOK+'</div><div class="node" style="left:150px;top:200px">'+IBOOK+'</div><div class="node" style="left:40px;top:250px">'+IBOOK+'</div></div></div>'+
+   '<div class="tabbar"><div class="on">'+SV('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>')+'Learn</div><div>'+SV('<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>')+'Review</div><div>'+SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')+'Profile</div><div>'+SV('<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6z"/>',1.8)+'Pro</div></div>';
+}
+
+/* which screen each phone shows for a step */
+function stepScr(st,i){ if(st==='arrive') return PH[i].src==='meta'?'reels':'welcome'; return st; }
+function phoneHTML(i){
+  var c=COL[i], s=c.scr, inner;
+  if(s==='reels') inner=scrReels(i); else if(s==='welcome') inner=scrWelcome(i); else if(s==='lang') inner=scrLang(i);
+  else if(s==='word') inner=scrWord(i); else if(s==='load') inner=scrLoad(i); else if(s==='path') inner=scrPath(i);
+  else if(s==='today') inner=scrToday(i); else if(s==='today2') inner=scrToday2(i); else if(s==='home') inner=scrHome(i); else inner=scrPW(i);
+  return '<div class="phone'+(G.theme==='dark'?' dk':'')+'"><section class="scr" data-s="'+s+'">'+inner+'<div class="toast"></div></section></div>';
+}
+function drawCol(i,keep){
+  var box=$('#trio .tcol[data-i="'+i+'"] .pbox'); if(!box) return;
+  var ph=box.querySelector('.phone'), b=box.querySelector('.scr-body'), y=b?b.scrollTop:0;
+  var tmp=document.createElement('div'); tmp.innerHTML=phoneHTML(i);
+  if(ph) box.replaceChild(tmp.firstChild,ph); else box.insertBefore(tmp.firstChild,box.firstChild);
+  if(keep){ var nb=box.querySelector('.scr-body'); if(nb) nb.scrollTop=y; }
+  var rs=box.querySelector('.revs'); if(rs) rs.addEventListener('scroll',function(){ var k=Math.round(rs.scrollLeft/328); $$('.dots i',box).forEach(function(d,j){ d.classList.toggle('on',j===k); }); },{passive:true});
+  var qi=box.querySelector('[data-q]'); if(qi) qi.addEventListener('input',function(){ COL[i].q=qi.value.trim().toLowerCase(); var tmp2=document.createElement('div'); tmp2.innerHTML=scrLang(i); box.querySelector('[data-rows]').innerHTML=tmp2.querySelector('[data-rows]').innerHTML; });
+  if(COL[i].scr==='load') runLoad(i);
+}
+function go(i,s){ var c=COL[i]; clearTimeout(c.lt); c.scr=s; if(s==='load') c.ld=0; drawCol(i); }
+function runLoad(i){
+  var c=COL[i], n=loadLines(i).length, k=walk.on?0.5:1;
+  clearTimeout(c.lt);
+  c.lt=setTimeout(function step(){
+    if(c.scr!=='load') return;
+    if(c.ld<n){ c.ld++; var box=$('#trio .tcol[data-i="'+i+'"]'); $$('.ld-list div',box).forEach(function(d,j){ d.classList.toggle('ok',j<c.ld); }); var pct=[12,37,61,84,100][c.ld]; var bar=$('.ld-bar i',box); if(bar) bar.style.width=pct+'%'; var pc=$('[data-pct]',box); if(pc) pc.textContent=pct; c.lt=setTimeout(step,620*k); }
+    else { c.lt=setTimeout(function(){ if(c.scr==='load') go(i,'path'); },500*k); }
+  },420*k);
+}
+function pillText(i){ var p=PH[i]; return p.src==='meta'?p.pill+' · '+LG(i).n:'Picks '+LG(i).n; }
+function renderTrio(){
+  $('#trio').innerHTML=PH.map(function(p,i){
+    return '<div class="tcol" data-i="'+i+'" style="--ring:'+p.ring+'"><div class="apill"><span class="mt'+(p.src==='meta'?' ad':'')+'">'+p.mt+'</span><span class="tx">'+pillText(i)+'</span></div><div class="pbox"><i class="finger"></i></div><div class="tlab"><b>'+p.lab[0]+'</b><span>'+p.lab[1]+'</span></div></div>';
+  }).join('');
+  PH.forEach(function(p,i){ drawCol(i); });
+}
+function paintSteps(){ $$('#steps button').forEach(function(b){ b.classList.toggle('on',b.dataset.st===G.step); }); $('#stcap').innerHTML=TCAP[G.step]||''; $$('#trio .tcol').forEach(function(t){ t.classList.toggle('ring',G.step!=='today'); }); }
+function setStep(st){ G.step=st; PH.forEach(function(p,i){ initCol(i); COL[i].scr=stepScr(st,i); }); paintSteps(); PH.forEach(function(p,i){ clearTimeout(COL[i].lt); drawCol(i); $('#trio .tcol[data-i="'+i+'"] .apill .tx').textContent=pillText(i); }); }
+function toast(i,m){ var e=$('#trio .tcol[data-i="'+i+'"] .toast'); if(!e) return; e.textContent=m; e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); },1900); }
+
+/* taps inside a phone change only that phone */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]'); if(!t) return; var col=t.closest('.tcol'); if(!col) return;
+  var i=+col.dataset.i, c=COL[i], a=t.dataset.act;
+  if(a==='install') go(i,'welcome');
+  else if(a==='welnext') go(i,'lang');
+  else if(a==='lang'){ c.lang=t.dataset.l; drawCol(i,true); $('.apill .tx',col).textContent=pillText(i); }
+  else if(a==='speak') toast(i,'Your list of interface languages opens here');
+  else if(a==='langnext') go(i,'word');
+  else if(a==='snd'){ t.classList.add('p'); toast(i,'Native-speaker audio: '+LG(i).r); }
+  else if(a==='slow') toast(i,'The same word, slowed down');
+  else if(a==='wordnext') go(i,'load');
+  else if(a==='pathnext') go(i,'pw');
+  else if(a==='plan'){ c.plan=t.dataset.p; drawCol(i,true); }
+  else if(a==='restore') toast(i,'Restore purchases runs here');
+  else if(a==='buy'||a==='tbuy') toast(i,'Apple’s purchase sheet opens here');
+  else if(a==='tnext') go(i,'today2');
+  else if(a==='x'||a==='tx'){ go(i,'home'); toast(i,'Closed straight into the app. No second paywall.'); }
+});
+
+function fit(){ var w=document.documentElement.clientWidth||innerWidth; if(w<300) w=Math.max(w,(screen&&screen.width)||390,320); var sc=w>=1240?0.8:w>=900?(w-160)/(3*390):(w-48)/390; sc=Math.min(0.8,Math.max(0.42,sc)); $('#trio').style.setProperty('--sc',sc.toFixed(3)); }
+
+/* ---- idea cards and list ---- */
+function ideaRow(d){ return '<div class="row"><span class="out">'+d.o+' <small>'+d.u+'</small></span><span class="see">See it on the phones →</span></div>'; }
+$('#ideas').innerHTML=IDEAS.map(function(d,i){ return '<div class="idea" data-idea="'+i+'"><div class="n">Idea '+(i+1)+' of 5</div><h3>'+d.t+'</h3><p>'+d.p+'</p>'+ideaRow(d)+'<div class="kept">'+d.kept+'</div></div>'; }).join('');
+$('#list').innerHTML=IDEAS.map(function(d,i){ return '<div class="it" data-idea="'+i+'"><div class="em">0'+(i+1)+'</div><div><h3>'+d.t+'</h3><p>'+d.p+'</p>'+ideaRow(d)+'</div></div>'; }).join('');
+function showIdea(n){
+  var d=IDEAS[n]; stopWalk(); showView('pw'); setStep(d.st);
+  setTimeout(function(){
+    $('#trio').scrollIntoView({behavior:'smooth',block:'start'});
+    $$('#trio [data-hl="'+d.hl+'"]').forEach(function(el){
+      var b=el.closest('.scr-body'); if(b&&b!==el) b.scrollTop=Math.max(0,el.offsetTop-120);
+      el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+    });
+  },80);
+}
+document.addEventListener('click',function(e){ var c=e.target.closest('[data-idea]'); if(c) showIdea(+c.dataset.idea); });
+
+/* ---- ads ---- */
+var AD=0;
+function renderAd(){
+  var a=ADS[AD];
+  $('#adtabs').innerHTML=ADS.map(function(x,k){ return '<button data-ad="'+k+'"'+(k===AD?' class="on"':'')+'>'+x.tab+'</button>'; }).join('');
+  var strip=[0,1,2,3].map(function(k){ return '<img src="img/ad-'+a.k+'-'+k+'.jpg" alt="" onerror="this.style.display=\'none\'">'; }).join('');
+  $('#lib').innerHTML='<div><div class="vid"><video src="img/'+a.k+'.mp4" autoplay muted loop playsinline poster="img/ad-'+a.k+'.jpg"></video><span class="tag">META · RUNNING NOW</span></div><div class="strip">'+strip+'</div></div>'+
+   '<div class="adb"><div class="hook">'+a.hook+'</div><div class="meta">'+a.meta+'</div><dl><dt>In the ad</dt><dd>'+a.inad+'</dd><dt>The promise</dt><dd>'+a.promise+'</dd><dt>Today it lands on</dt><dd>'+a.today+'</dd><dt>In the rebuild</dt><dd>'+a.rebuild+'</dd></dl><div class="go"><button data-adgo="'+a.ph+'">Open its flow</button></div></div>';
+}
+renderAd();
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-ad]'); if(b){ AD=+b.dataset.ad; renderAd(); } });
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-adgo]'); if(!b) return; var k=+b.dataset.adgo; stopWalk(); showView('pw'); setStep('arrive');
+  setTimeout(function(){ var col=$('#trio .tcol[data-i="'+k+'"]'); col.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}); var ph=col.querySelector('.phone'); ph.classList.remove('pulse'); void ph.offsetWidth; ph.classList.add('pulse'); },80); });
+
+/* ---- views ---- */
+function showView(v){ $$('.view').forEach(function(x){ x.classList.remove('on'); }); $('#view-'+v).classList.add('on'); $$('.tabs button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===v); });
+  if(v!=='pw') stopWalk();
+  var q=new URLSearchParams(location.search); q.delete('open'); if(v==='pw') q.set('view','proto'); else q.delete('view'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')); scrollTo(0,0); fit(); }
+$$('.tabs button').forEach(function(b){ b.addEventListener('click',function(){ showView(b.dataset.v); }); });
+$$('[data-open]').forEach(function(b){ b.addEventListener('click',function(){ showView(b.dataset.open); }); });
+$$('#steps button').forEach(function(b){ b.addEventListener('click',function(){ stopWalk(); setStep(b.dataset.st); }); });
+$$('#theme button').forEach(function(b){ b.addEventListener('click',function(){ G.theme=b.dataset.th; $$('#theme button').forEach(function(x){ x.classList.toggle('on',x===b); }); $$('#trio .phone').forEach(function(p){ p.classList.toggle('dk',G.theme==='dark'); }); }); });
+
+/* ---- the 30-second walkthrough: drives the real phones ---- */
+var walk={on:false,tok:0};
+function wait(ms,tk){ return new Promise(function(res,rej){ setTimeout(function(){ tk===walk.tok?res():rej('stop'); },ms); }); }
+function cap(t,p){ $('#dtx').textContent=t; $('#dpr').style.width=p+'%'; }
+async function tap(i,sel,tk){
+  var col=$('#trio .tcol[data-i="'+i+'"]'), box=$('.pbox',col), el=$(sel,box), f=$('.finger',box); if(!el) return;
+  var b=box.getBoundingClientRect(), r=el.getBoundingClientRect();
+  f.classList.add('on'); f.style.left=(r.left-b.left+r.width/2)+'px'; f.style.top=(r.top-b.top+r.height/2)+'px';
+  await wait(380,tk); f.classList.add('press'); await wait(120,tk); f.classList.remove('press'); el.click(); await wait(160,tk);
+}
+function all(s){ PH.forEach(function(p,i){ if(i!==1) go(i,s); }); }
+async function scrollTo2(i,sel,tk){ var box=$('#trio .tcol[data-i="'+i+'"] .pbox'), b=$('.scr-body',box), el=$(sel,box); if(!b||!el) return; var to=Math.max(0,el.offsetTop-90), fr=b.scrollTop, t0=performance.now(); while(true){ var k=Math.min(1,(performance.now()-t0)/600); b.scrollTop=fr+(to-fr)*(1-Math.pow(1-k,3)); if(k>=1) break; await wait(16,tk); } }
+async function startWalk(){
+  stopWalk(); var tk=++walk.tok; walk.on=true; showView('pw'); $('#dcap').classList.add('on'); $('#wt').classList.add('on'); $('#wt').textContent='■ Stop walkthrough';
+  var t0=performance.now();
+  try{
+    setStep('arrive'); $('#trio').scrollIntoView({behavior:'smooth',block:'center'});
+    cap('Two installs from your Meta ads, one from the App Store.',6); await wait(1500,tk);
+    await tap(1,'[data-act=install]',tk); go(0,'welcome');
+    cap('“Welcome to Ling!” now opens the app, before any price.',16); await wait(1100,tk);
+    await tap(1,'[data-act=welnext]',tk); all('lang');
+    cap('Your language list, untouched. The Thai ad arrives with Thai picked.',28); await wait(700,tk);
+    await tap(1,'[data-l=ja]',tk); await wait(400,tk); await tap(1,'[data-l=th]',tk); await wait(300,tk);
+    await tap(1,'[data-act=langnext]',tk); all('word');
+    cap('One “New word!” card in their language, before the paywall.',40); await wait(700,tk);
+    await tap(1,'.lw-c.on [data-act=snd]',tk); await wait(700,tk);
+    await tap(1,'[data-act=wordnext]',tk); all('load');
+    cap('“Preparing Lessons” reads back the course, the level and the word.',52); await wait(2700,tk);
+    PH.forEach(function(p,i){ if(COL[i].scr!=='path') go(i,'path'); });
+    cap('Their path: 300 words a month, speaking in three months, with a date.',64); await wait(1500,tk);
+    await tap(1,'[data-act=pathnext]',tk); all('pw');
+    cap('One paywall that names their language: “Speak Thai after 3 months”.',76); await wait(1900,tk);
+    await Promise.all(PH.map(function(p,i){ return scrollTo2(i,'[data-hl=plans]',tk); }));
+    cap('Three plans, Lifetime from your Pro tab included. Yearly picked.',86); await wait(500,tk);
+    await tap(1,'[data-p=l]',tk); await wait(500,tk); await tap(1,'[data-p=y]',tk); await wait(900,tk);
+    await Promise.all(PH.map(function(p,i){ var b=$('#trio .tcol[data-i="'+i+'"] .scr-body'); if(b) b.scrollTop=0; return Promise.resolve(); }));
+    cap('The X goes straight into the Learn tab. No second paywall.',95); await wait(400,tk); await tap(1,'[data-act=x]',tk); PH.forEach(function(p,i){ if(i!==1) go(i,'home'); }); await wait(1900,tk);
+    cap('That’s the flow. Tap any phone to try it yourself.',100); console.log('walkthrough ms',Math.round(performance.now()-t0));
+    await wait(1400,tk); stopWalk(); setStep('pw');
+  }catch(e){}
+}
+function stopWalk(){ if(!walk.on) return; walk.on=false; walk.tok++; $('#dcap').classList.remove('on'); $('#wt').classList.remove('on'); $('#wt').textContent='▶ 30-second walkthrough'; $$('.finger').forEach(function(f){ f.classList.remove('on'); }); }
+$$('[data-walk]').forEach(function(b){ b.addEventListener('click',function(){ if(walk.on&&b.id==='wt'){ stopWalk(); return; } startWalk(); }); });
+document.addEventListener('pointerdown',function(e){ if(!walk.on||!e.isTrusted) return; if(e.target.closest('#wt')) return; if(e.target.closest('#trio,#steps,#theme,.tabs,.nav')) stopWalk(); },true);
+
+/* hero: "hello" in Ling's languages, rising like speech */
+(function(){ var hw=['ሰላም','สวัสดี','Kumusta','Здраво','こんにちは','Xin chào','안녕하세요','Përshëndetje','Namaste','Salam','Merhaba','Bok','Hallo','Sawubona','Mingalaba','Selamat pagi'], h='';
+  hw.forEach(function(t,k){ h+='<span style="left:'+((k*6.3+3)%96)+'%;animation-duration:'+(16+(k*7)%12)+'s;animation-delay:-'+((k*3.3)%16).toFixed(1)+'s;font-size:'+(18+(k*5)%18)+'px">'+t+'</span>'; }); $('#hellos').innerHTML=h; })();
+
+PH.forEach(function(p,i){ COL[i].scr=stepScr(G.step,i); });
+renderTrio(); fit(); paintSteps(); addEventListener('resize',fit); addEventListener('load',fit); addEventListener('pageshow',fit); if(window.ResizeObserver) new ResizeObserver(fit).observe(document.documentElement);
+(function(){ var q=new URLSearchParams(location.search); if(q.get('view')==='proto'||q.get('open')==='proto') showView('pw'); if(q.get('step')) setStep(q.get('step')); })();
+</script>
+<script>
+/* GitHub Pages lets browsers keep this page for 10 minutes; if a newer build is live, reload onto it */
+var BUILD='l2';
+fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(h){
+  var m=h.match(/var BUILD='([^']+)'/); if(m && m[1]!==BUILD){ var q=new URLSearchParams(location.search); q.set('v',m[1]); location.replace(location.pathname+'?'+q.toString()); }
+}).catch(function(){});
+</script>
+</body>
+</html>
